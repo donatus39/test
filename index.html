@@ -1,351 +1,148 @@
-<div id="ng-incident-dashboard">
-  <style>
-    #ng-incident-dashboard {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: #1e293b;
-      background-color: #f8fafc;
-      padding: 24px;
-      border-radius: 12px;
-      box-sizing: border-box;
-      width: 100%;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-    #ng-incident-dashboard *,
-    #ng-incident-dashboard *::before,
-    #ng-incident-dashboard *::after {
-      box-sizing: border-box;
-    }
-    .ng-dash-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      gap: 12px;
-    }
-    .ng-dash-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin: 0;
-      color: #0f172a;
-    }
-    .ng-dash-subtitle {
-      font-size: 13px;
-      color: #64748b;
-      margin: 4px 0 0 0;
-    }
-    .ng-filter-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      background: #ffffff;
-      padding: 16px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      margin-bottom: 20px;
-      align-items: end;
-    }
-    .ng-filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .ng-filter-group label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .ng-filter-group select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background-color: #fff;
-      font-size: 14px;
-      color: #1e293b;
-      cursor: pointer;
-    }
-    .ng-reset-btn {
-      padding: 10px 16px;
-      background-color: #ef4444;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      height: 39px;
-    }
-    .ng-reset-btn:hover {
-      background-color: #dc2626;
-    }
-    .ng-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .ng-kpi-card {
-      background: #ffffff;
-      padding: 18px 20px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      border-left: 4px solid #3b82f6;
-    }
-    .ng-kpi-card.active { border-left-color: #ef4444; }
-    .ng-kpi-card.resolved { border-left-color: #10b981; }
-    .ng-kpi-card.investigating { border-left-color: #f59e0b; }
-    .ng-kpi-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #64748b;
-      margin-bottom: 6px;
-    }
-    .ng-kpi-value {
-      font-size: 28px;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1.1;
-    }
-    .ng-card {
-      background: #ffffff;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      margin-bottom: 20px;
-    }
-    .ng-card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 14px 0;
-      color: #0f172a;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .ng-hint {
-      font-size: 12px;
-      font-weight: 400;
-      color: #64748b;
-    }
-    /* Heat-Mapped State Cards Grid */
-    .ng-states-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 10px;
-    }
-    .ng-state-tile {
-      padding: 12px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .ng-state-tile:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    }
-    .ng-state-tile-name {
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .ng-state-tile-count {
-      font-size: 15px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.45);
-    }
-    .ng-legend {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-      font-size: 12px;
-      color: #475569;
-    }
-    .ng-legend-bar {
-      height: 10px;
-      width: 140px;
-      border-radius: 4px;
-      background: linear-gradient(to right, #f1f5f9, #fed7aa, #fb923c, #ef4444, #991b1b);
-      border: 1px solid #cbd5e1;
-    }
-    /* Data Table */
-    .ng-table-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .ng-search-input {
-      padding: 8px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 14px;
-      width: 260px;
-      max-width: 100%;
-    }
-    .ng-table-wrapper {
-      width: 100%;
-      max-height: 420px;
-      overflow: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-    }
-    .ng-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 14px;
-    }
-    .ng-table th {
-      background: #f1f5f9;
-      padding: 12px 14px;
-      font-weight: 700;
-      color: #334155;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      border-bottom: 1px solid #cbd5e1;
-    }
-    .ng-table td {
-      padding: 11px 14px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-    }
-    .ng-table tr:hover td {
-      background-color: #f8fafc;
-    }
-    .ng-badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .ng-badge-resolved { background: #dcfce7; color: #166534; }
-    .ng-badge-active { background: #fee2e2; color: #991b1b; }
-    .ng-badge-investigating { background: #fef3c7; color: #92400e; }
-    .ng-badge-default { background: #e2e8f0; color: #334155; }
-    .ng-status-msg {
-      padding: 40px;
-      text-align: center;
-      color: #64748b;
-      font-size: 15px;
-    }
-  </style>
-
-  <!-- Header -->
-  <div class="ng-dash-header">
-    <div>
-      <h2 class="ng-dash-title">Nigeria Incident Report Dashboard</h2>
-      <p class="ng-dash-subtitle" id="ng-last-updated">Loaded 25 sample incident records</p>
-    </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Nigeria Incident Report Dashboard</title>
+<script src="https://cloudflare.com"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#1e293b}
+#ng-dash{max-width:1400px;margin:0 auto}.ng-hdr{margin-bottom:18px}.ng-title{font-size:22px;font-weight:700;margin:0;color:#0f172a}
+.ng-sub{font-size:13px;color:#64748b;margin:4px 0 0}.ng-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:#fff;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:18px;align-items:end}
+.ng-fg{display:flex;flex-direction:column;gap:5px}.ng-fg label{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase}
+.ng-fg select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:14px}
+.ng-rst{padding:10px;background:#ef4444;color:#fff;border:0;border-radius:6px;font-weight:600;cursor:pointer;height:38px}
+.ng-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+.ng-kpi{background:#fff;padding:16px 18px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:4px solid #3b82f6}
+.ng-kpi.act{border-left-color:#ef4444}.ng-kpi.res{border-left-color:#10b981}.ng-kpi.inv{border-left-color:#f59e0b}
+.ng-klbl{font-size:12px;font-weight:600;color:#64748b;margin-bottom:4px}.ng-kval{font-size:26px;font-weight:800;color:#0f172a}
+.ng-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:18px}@media(max-width:900px){.ng-grid{grid-template-columns:1fr}}
+.ng-card{background:#fff;padding:18px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
+.ng-ctitle{font-size:15px;font-weight:700;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.ng-hint{font-size:12px;font-weight:400;color:#64748b}#ng-map{width:100%;height:450px;background:#f1f5f9;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#ng-map svg{width:100%;height:100%;display:block}.ng-path{stroke:#fff;stroke-width:1.2px;cursor:pointer;transition:opacity .2s}.ng-path:hover{opacity:.85;stroke:#0f172a;stroke-width:2px}
+.ng-lbl{font-size:10.5px;font-weight:700;fill:#0f172a;text-anchor:middle;dominant-baseline:central;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.ng-tip{position:fixed;background:rgba(15,23,42,.95);color:#fff;padding:8px 12px;border-radius:6px;font-size:13px;pointer-events:none;z-index:9999;display:none}
+.ng-leg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#475569}.ng-lbar{height:10px;width:130px;border-radius:4px;background:linear-gradient(to right,#e2e8f0,#fed7aa,#fb923c,#ef4444,#991b1b)}
+.ng-ranks{max-height:450px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.ng-ritem{padding:8px 10px;border-radius:6px;background:#f8fafc;cursor:pointer}
+.ng-rtop{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}.ng-rbg{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}.ng-rfill{height:100%;background:#ef4444}
+.ng-thdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.ng-srch{padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;width:250px;max-width:100%}
+.ng-twrap{max-height:380px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px}table.ng-tbl{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.ng-tbl th{background:#f1f5f9;padding:11px 14px;font-weight:700;position:sticky;top:0;border-bottom:1px solid #cbd5e1}.ng-tbl td{padding:10px 14px;border-bottom:1px solid #e2e8f0}
+.ng-bdg{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}.b-res{background:#dcfce7;color:#166534}.b-act{background:#fee2e2;color:#991b1b}.b-inv{background:#fef3c7;color:#92400e}.b-def{background:#e2e8f0;color:#334155}
+</style>
+</head>
+<body>
+<div id="ng-dash">
+  <div class="ng-tip" id="ng-tip"></div>
+  <div class="ng-hdr"><h2 class="ng-title">Nigeria Incident Report Dashboard</h2><p class="ng-sub" id="ng-sub">Loading...</p></div>
+  <div class="ng-filters">
+    <div class="ng-fg"><label>State</label><select id="f-state"><option value="">All States</option></select></div>
+    <div class="ng-fg"><label>LGA</label><select id="f-lga"><option value="">All LGAs</option></select></div>
+    <div class="ng-fg"><label>Year</label><select id="f-year"><option value="">All Years</option></select></div>
+    <div class="ng-fg"><label>Incident Type</label><select id="f-type"><option value="">All Types</option></select></div>
+    <div class="ng-fg"><label>Status</label><select id="f-status"><option value="">All Statuses</option></select></div>
+    <button type="button" class="ng-rst" id="f-reset">Reset Filters</button>
   </div>
-
-  <!-- Filters -->
-  <div class="ng-filter-bar">
-    <div class="ng-filter-group">
-      <label for="ng-filter-state">State</label>
-      <select id="ng-filter-state"><option value="">All States</option></select>
-    </div>
-    <div class="ng-filter-group">
-      <label for="ng-filter-lga">LGA</label>
-      <select id="ng-filter-lga"><option value="">All LGAs</option></select>
-    </div>
-    <div class="ng-filter-group">
-      <label for="ng-filter-year">Year</label>
-      <select id="ng-filter-year"><option value="">All Years</option></select>
-    </div>
-    <div class="ng-filter-group">
-      <label for="ng-filter-type">Incident Type</label>
-      <select id="ng-filter-type"><option value="">All Types</option></select>
-    </div>
-    <div class="ng-filter-group">
-      <label for="ng-filter-status">Status</label>
-      <select id="ng-filter-status"><option value="">All Statuses</option></select>
-    </div>
-    <button type="button" class="ng-reset-btn" id="ng-reset-btn">Reset Filters</button>
+  <div class="ng-kpis">
+    <div class="ng-kpi"><div class="ng-klbl">Total Incidents</div><div class="ng-kval" id="k-tot">0</div></div>
+    <div class="ng-kpi act"><div class="ng-klbl">Active</div><div class="ng-kval" id="k-act">0</div></div>
+    <div class="ng-kpi res"><div class="ng-klbl">Resolved</div><div class="ng-kval" id="k-res">0</div></div>
+    <div class="ng-kpi inv"><div class="ng-klbl">Under Investigation / Pending</div><div class="ng-kval" id="k-inv">0</div></div>
   </div>
-
-  <!-- KPI Cards -->
-  <div class="ng-kpi-grid">
-    <div class="ng-kpi-card">
-      <div class="ng-kpi-label">Total Incidents</div>
-      <div class="ng-kpi-value" id="ng-kpi-total">25</div>
-    </div>
-    <div class="ng-kpi-card active">
-      <div class="ng-kpi-label">Active</div>
-      <div class="ng-kpi-value" id="ng-kpi-active">8</div>
-    </div>
-    <div class="ng-kpi-card resolved">
-      <div class="ng-kpi-label">Resolved</div>
-      <div class="ng-kpi-value" id="ng-kpi-resolved">10</div>
-    </div>
-    <div class="ng-kpi-card investigating">
-      <div class="ng-kpi-label">Under Investigation / Pending</div>
-      <div class="ng-kpi-value" id="ng-kpi-investigating">7</div>
-    </div>
+  <div class="ng-grid">
+    <div class="ng-card"><div class="ng-ctitle"><span>Incident Heat Map by State</span><span class="ng-hint" id="m-hint">Click a state to isolate &amp; zoom</span></div><div id="ng-map">Loading Map...</div><div class="ng-leg"><span>0</span><div class="ng-lbar"></div><span>High Volume</span></div></div>
+    <div class="ng-card"><div class="ng-ctitle"><span>Incidents by State</span><span class="ng-hint" id="r-cnt"></span></div><div class="ng-ranks" id="ng-ranks"></div></div>
   </div>
-
-  <!-- Heat-Mapped States List -->
   <div class="ng-card">
-    <div class="ng-card-title">
-      <span>Incidents by State (Heat Grid)</span>
-      <span class="ng-hint" id="ng-state-hint">Click any state to isolate it</span>
-    </div>
-    <div class="ng-states-grid" id="ng-states-grid"></div>
-    <div class="ng-legend">
-      <span>0 Incidents</span>
-      <div class="ng-legend-bar"></div>
-      <span>High Incident Volume</span>
-    </div>
+    <div class="ng-thdr"><h3 class="ng-ctitle" style="margin:0">Detailed Incident Records (<span id="t-cnt">0</span>)</h3><input type="text" id="t-srch" class="ng-srch" placeholder="Search LGA, type, status..."></div>
+    <div class="ng-twrap"><table class="ng-tbl"><thead><tr><th>Year</th><th>State</th><th>LGA</th><th>Incident Type</th><th>Status</th></tr></thead><tbody id="t-body"></tbody></table></div>
   </div>
-
-  <!-- Detailed Table -->
-  <div class="ng-card" style="margin-bottom: 0;">
-    <div class="ng-table-header">
-      <h3 class="ng-card-title" style="margin:0;">Detailed Incident Records (<span id="ng-table-count">25</span>)</h3>
-      <input type="text" id="ng-table-search" class="ng-search-input" placeholder="Search LGA, incident type, status...">
-    </div>
-    <div class="ng-table-wrapper">
-      <table class="ng-table">
-        <thead>
-          <tr>
-            <th>Year</th>
-            <th>State</th>
-            <th>LGA</th>
-            <th>Incident Type</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="ng-table-body"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var USE_LIVE_SHEET = true;
-      var SHEET_CSV_URL = "https://google.com";
-
-      var ALL_NIGERIAN_STATES = [
-        "Abia", "Abuja", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa",
-        "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti",
-        "Enugu", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi",
-        "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun",
-        "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
-      ];
-
-      var EMBEDDED_SAMPLE_DATA = [
+</div>
+<script>
+window.addEventListener("load",function(){
+  var CSV_URL="https://google.com";
+  var SAMPLE=[
+    {Year:"2025",State:"Lagos",LGA:"Ikeja",Status:"Resolved",IncidentType:"Road Traffic Accident"},
+    {Year:"2025",State:"Lagos",LGA:"Yaba",Status:"Active",IncidentType:"Flooding"},
+    {Year:"2025",State:"Lagos",LGA:"Eti-Osa",Status:"Under Investigation",IncidentType:"Fire Outbreak"},
+    {Year:"2025",State:"Abuja",LGA:"Municipal Area Council",Status:"Resolved",IncidentType:"Power Grid Failure"},
+    {Year:"2025",State:"Abuja",LGA:"Gwagwalada",Status:"Active",IncidentType:"Security Breach"},
+    {Year:"2025",State:"Rivers",LGA:"Port Harcourt",Status:"Resolved",IncidentType:"Pipeline Vandalism"},
+    {Year:"2025",State:"Rivers",LGA:"Obio/Akpor",Status:"Pending",IncidentType:"Flooding"},
+    {Year:"2025",State:"Kano",LGA:"Nassarawa",Status:"Resolved",IncidentType:"Fire Outbreak"},
+    {Year:"2025",State:"Kano",LGA:"Fagge",Status:"Under Investigation",IncidentType:"Civil Unrest"},
+    {Year:"2025",State:"Oyo",LGA:"Ibadan North",Status:"Resolved",IncidentType:"Road Traffic Accident"},
+    {Year:"2025",State:"Oyo",LGA:"Ogbomosho North",Status:"Active",IncidentType:"Medical Emergency"},
+    {Year:"2026",State:"Lagos",LGA:"Surulere",Status:"Active",IncidentType:"Flooding"},
+    {Year:"2026",State:"Lagos",LGA:"Alimosho",Status:"Under Investigation",IncidentType:"Security Breach"},
+    {Year:"2026",State:"Lagos",LGA:"Ikorodu",Status:"Resolved",IncidentType:"Fire Outbreak"},
+    {Year:"2026",State:"Abuja",LGA:"Bwari",Status:"Pending",IncidentType:"Road Traffic Accident"},
+    {Year:"2026",State:"Kaduna",LGA:"Kaduna North",Status:"Active",IncidentType:"Security Breach"},
+    {Year:"2026",State:"Kaduna",LGA:"Zaria",Status:"Resolved",IncidentType:"Power Grid Failure"},
+    {Year:"2026",State:"Enugu",LGA:"Enugu North",Status:"Resolved",IncidentType:"Medical Emergency"},
+    {Year:"2026",State:"Delta",LGA:"Warri South",Status:"Under Investigation",IncidentType:"Pipeline Vandalism"},
+    {Year:"2026",State:"Ogun",LGA:"Abeokuta South",Status:"Active",IncidentType:"Road Traffic Accident"},
+    {Year:"2026",State:"Anambra",LGA:"Awka South",Status:"Resolved",IncidentType:"Flooding"},
+    {Year:"2026",State:"Edo",LGA:"Oredo",Status:"Pending",IncidentType:"Fire Outbreak"},
+    {Year:"2026",State:"Borno",LGA:"Maiduguri",Status:"Active",IncidentType:"Medical Emergency"},
+    {Year:"2026",State:"Plateau",LGA:"Jos North",Status:"Resolved",IncidentType:"Civil Unrest"},
+    {Year:"2026",State:"Kwara",LGA:"Ilorin West",Status:"Under Investigation",IncidentType:"Road Traffic Accident"}
+  ];
+  var GEO_URL="https://githubusercontent.com";
+  var raw=[],filtered=[],feats=[],svg,g,proj,pathGen;
+  function norm(s){if(!s)return"";var c=s.toString().trim().toLowerCase().replace(/\s+state$/i,"").replace(/[^a-z\s]/g,"").trim();if(c.indexOf("abuja")>-1||c.indexOf("fct")>-1||c.indexOf("federal capital")>-1)return"abuja";return c==="nassarawa"?"nasarawa":c;}
+  function disp(s){return norm(s)==="abuja"?"Abuja (FCT)":(s||"").replace(/\s+State$/i,"");}
+function prep(arr){return arr.map(function(r){return{Year:(r.Year||"").trim(),State:(r.State||"").trim(),N:norm(r.State),LGA:(r.LGA||"").trim(),Status:(r.Status||"").trim(),Type:(r.IncidentType||"").trim()};}).filter(function(r){return r.State;});}
+function parseCSV(txt){var ls=txt.split(/\r?\n/).filter(function(l){return l.trim();});if(ls.length<2)return[];var h=ls.at(0).split(",").map(function(x){return x.trim().toLowerCase().replace(/^"|"$/g,"");});var iy=h.indexOf("year"),is=h.indexOf("state"),il=h.indexOf("lga"),ist=h.indexOf("status"),it=h.indexOf("incident type"),out=[];for(var i=1;i<ls.length;i++){var c=ls.at(i).split(",").map(function(x){return x.trim().replace(/^"|"$/g,"");});if(is>-1&&c.at(is))out.push({Year:iy>-1?c.at(iy):"",State:c.at(is),N:norm(c.at(is)),LGA:il>-1?c.at(il):"",Status:ist>-1?c.at(ist):"",Type:it>-1?c.at(it):""});}return out;}
+function fillSel(id,arr,lbl){var s=document.getElementById(id),v=s.value;s.innerHTML=''+lbl+'';arr.forEach(function(x){s.add(new Option(x,x));});if(arr.indexOf(v)>-1)s.value=v;}
+function initDrops(){fillSel("f-state",Array.from(new Set(raw.map(function(d){return d.State;}))).sort(),"All States");fillSel("f-year",Array.from(new Set(raw.map(function(d){return d.Year;}))).filter(Boolean).sort().reverse(),"All Years");fillSel("f-type",Array.from(new Set(raw.map(function(d){return d.Type;}))).filter(Boolean).sort(),"All Types");fillSel("f-status",Array.from(new Set(raw.map(function(d){return d.Status;}))).filter(Boolean).sort(),"All Statuses");updLGA("");}
+function updLGA(st){var n=norm(st),rows=n?raw.filter(function(d){return d.N===n;}):raw;fillSel("f-lga",Array.from(new Set(rows.map(function(d){return d.LGA;}))).filter(Boolean).sort(),"All LGAs");}
+function run(){
+var st=document.getElementById("f-state").value,lga=document.getElementById("f-lga").value,yr=document.getElementById("f-year").value,tp=document.getElementById("f-type").value,stt=document.getElementById("f-status").value,q=document.getElementById("t-srch").value.trim().toLowerCase(),ns=norm(st);
+filtered=raw.filter(function(r){return(!ns||r.N===ns)&&(!lga||r.LGA===lga)&&(!yr||r.Year===yr)&&(!tp||r.Type===tp)&&(!stt||r.Status===stt)&&(!q||(r.Year+" "+r.State+" "+r.LGA+" "+r.Type+" "+r.Status).toLowerCase().indexOf(q)>-1);});
+var act=0,res=0,inv=0;filtered.forEach(function(r){var s=r.Status.toLowerCase();if(s.indexOf("active")>-1)act++;else if(s.indexOf("resolved")>-1)res++;else inv++;});
+document.getElementById("k-tot").textContent=filtered.length;document.getElementById("k-act").textContent=act;document.getElementById("k-res").textContent=res;document.getElementById("k-inv").textContent=inv;
+updMap(ns);updRanks();updTbl();
+}
+function setupMap(){
+if(typeof d3==="undefined")return;var box=document.getElementById("ng-map");box.innerHTML="";var w=box.clientWidth||650,h=box.clientHeight||450;
+svg=d3.select("#ng-map").append("svg").attr("viewBox","0 0 "+w+" "+h);g=svg.append("g");
+proj=d3.geoMercator().fitSize([w-24,h-24],{type:"FeatureCollection",features:feats});pathGen=d3.geoPath().projection(proj);var tip=document.getElementById("ng-tip");
+g.selectAll("path").data(feats).enter().append("path").attr("class","ng-path").attr("d",pathGen)
+.on("mousemove",function(e,d){var nm=d.properties.shapeName||d.properties.NAME_1||d.properties.name||"";tip.style.display="block";tip.style.left=(e.clientX+12)+"px";tip.style.top=(e.clientY-26)+"px";tip.innerHTML=""+disp(nm)+"
+Incidents: "+(d._c||0)+"";})
+.on("mouseleave",function(){tip.style.display="none";})
+.on("click",function(e,d){var nm=d.properties.shapeName||d.properties.NAME_1||d.properties.name||"",n=norm(nm),sel=document.getElementById("f-state");if(norm(sel.value)===n){sel.value="";updLGA("");}else{var m=Array.from(sel.options).find(function(o){return norm(o.value)===n;});if(!m){var dp=disp(nm);sel.add(new Option(dp,dp));sel.value=dp;}else sel.value=m.value;updLGA(sel.value);}run();});
+g.selectAll("text").data(feats).enter().append("text").attr("class","ng-lbl").attr("x",function(d){return pathGen.centroid(d).at(0);}).attr("y",function(d){return pathGen.centroid(d).at(1);}).text("0");
+}
+function updMap(ns){
+if(!g||!feats.length)return;var box=document.getElementById("ng-map"),w=box.clientWidth||650,h=box.clientHeight||450,cnt={},mx=0;
+filtered.forEach(function(r){cnt[r.N]=(cnt[r.N]||0)+1;});
+feats.forEach(function(f){var c=cnt[norm(f.properties.shapeName||f.properties.NAME_1||f.properties.name)]||0;f._c=c;if(c>mx)mx=c;});
+var col=d3.scaleLinear().domain([0,Math.max(1,mx*.25),Math.max(2,mx*.6),Math.max(3,mx)]).range(["#e2e8f0","#fed7aa","#f97316","#b91c1c"]);
+var actF=ns?feats.filter(function(f){return norm(f.properties.shapeName||f.properties.NAME_1||f.properties.name)===ns;}):feats;
+if(actF.length){proj.fitSize([w-24,h-24],{type:"FeatureCollection",features:actF});pathGen=d3.geoPath().projection(proj);}
+document.getElementById("m-hint").textContent=ns?"Isolated state (click state or Reset)":"Click any state to isolate & zoom";
+g.selectAll("path").transition().duration(350).attr("d",pathGen).style("display",function(d){return!ns||norm(d.properties.shapeName||d.properties.NAME_1||d.properties.name)===ns?"block":"none";}).attr("fill",function(d){return d._c?col(d._c):"#e2e8f0";});
+g.selectAll("text").transition().duration(350).attr("x",function(d){return pathGen.centroid(d).at(0);}).attr("y",function(d){return pathGen.centroid(d).at(1);}).style("display",function(d){return!ns||norm(d.properties.shapeName||d.properties.NAME_1||d.properties.name)===ns?"block":"none";}).style("font-size",ns?"17px":"10.5px").text(function(d){var nm=d.properties.shapeName||d.properties.NAME_1||d.properties.name||"";return ns?disp(nm)+": "+d._c:d._c;});
+}
+function updRanks(){
+var box=document.getElementById("ng-ranks"),cnt={};filtered.forEach(function(r){cnt[r.State]=(cnt[r.State]||0)+1;});
+var srt=Object.entries(cnt).sort(function(a,b){return b.at(1)-a.at(1);}),mx=srt.length?srt.at(0).at(1):1;
+document.getElementById("r-cnt").textContent=srt.length+" state(s)";
+box.innerHTML=srt.length?srt.map(function(e){return''+e.at(0)+''+e.at(1)+'';}).join(""):'No matching states.';
+box.querySelectorAll(".ng-ritem").forEach(function(el){el.onclick=function(){var s=document.getElementById("f-state"),v=el.getAttribute("data-s");s.value=s.value===v?"":v;updLGA(s.value);run();};});
+}
+function updTbl(){
+var tb=document.getElementById("t-body");document.getElementById("t-cnt").textContent=filtered.length;
+tb.innerHTML=filtered.length?filtered.map(function(r){var s=r.Status.toLowerCase(),bc=s.indexOf("resolved")>-1?"b-res":s.indexOf("active")>-1?"b-act":(s.indexOf("investigation")>-1||s.indexOf("pending")>-1)?"b-inv":"b-def";return''+r.Year+''+r.State+''+r.LGA+''+r.Type+''+r.Status+'';}).join(""):'No records found.';
+}
+raw=prep(SAMPLE);document.getElementById("ng-sub").textContent="Loaded "+raw.length+" sample records";initDrops();run();
+document.getElementById("f-state").onchange=function(){updLGA(this.value);run();};
+["f-lga","f-year","f-type","f-status"].forEach(function(id){document.getElementById(id).onchange=run;});
+document.getElementById("t-srch").oninput=run;
+document.getElementById("f-reset").onclick=function(){document.getElementById("f-state").value="";updLGA("");["f-lga","f-year","f-type","f-status","t-srch"].forEach(function(id){document.getElementById(id).value="";});run();};
+fetch(GEO_URL).then(function(r){return r.json();}).then(function(d){feats=d.features||[];setupMap();updMap(norm(document.getElementById("f-state").value));}).catch(function(){document.getElementById("ng-map").textContent="Map failed to load.";});
+fetch(CSV_URL).then(function(r){return r.text();}).then(function(t){var rows=parseCSV(t);if(rows.length){raw=rows;document.getElementById("ng-sub").textContent="Live synced with Google Sheets ("+raw.length+" records)";initDrops();run();}}).catch(function(){});
+window.onresize=function(){if(feats.length){setupMap();updMap(norm(document.getElementById("f-state").value));}};
+});
