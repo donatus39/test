@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nigeria Incident Report Dashboard</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+    }
+    #ng-incident-dashboard {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .ng-dash-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+    .ng-dash-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
+      color: #0f172a;
+    }
+    .ng-dash-subtitle {
+      font-size: 13px;
+      color: #64748b;
+      margin: 4px 0 0 0;
+    }
+    /* Filter Bar */
+    .ng-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+      align-items: end;
+    }
+    .ng-filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ng-filter-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .ng-filter-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #fff;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .ng-filter-group select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .ng-reset-btn {
+      padding: 10px 16px;
+      background-color: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      height: 39px;
+      transition: background-color 0.2s;
+    }
+    .ng-reset-btn:hover {
+      background-color: #dc2626;
+    }
+    /* KPI Cards */
+    .ng-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .ng-kpi-card {
+      background: #ffffff;
+      padding: 18px 20px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      border-left: 4px solid #3b82f6;
+    }
+    .ng-kpi-card.active { border-left-color: #ef4444; }
+    .ng-kpi-card.resolved { border-left-color: #10b981; }
+    .ng-kpi-card.investigating { border-left-color: #f59e0b; }
+    .ng-kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .ng-kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    /* Map & Breakdown Section */
+    .ng-main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 960px) {
+      .ng-main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .ng-card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+    .ng-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ng-map-hint {
+      font-size: 12px;
+      font-weight: 400;
+      color: #64748b;
+    }
+    #ng-map-container {
+      width: 100%;
+      height: 470px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #ng-map-container svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .ng-state-path {
+      stroke: #ffffff;
+      stroke-width: 1.2px;
+      cursor: pointer;
+      transition: opacity 0.2s, fill 0.3s;
+    }
+    .ng-state-path:hover {
+      opacity: 0.85;
+      stroke: #0f172a;
+      stroke-width: 2px;
+    }
+    .ng-state-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      fill: #0f172a;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff, 0 0 3px #ffffff;
+    }
+    .ng-tooltip {
+      position: fixed;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 99999;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .ng-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .ng-legend-bar {
+      height: 10px;
+      width: 140px;
+      border-radius: 4px;
+      background: linear-gradient(to right, #e2e8f0, #fed7aa, #fb923c, #ef4444, #991b1b);
+    }
+    /* State Ranking List */
+    .ng-ranking-list {
+      max-height: 470px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ng-rank-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .ng-rank-item:hover {
+      background: #f1f5f9;
+    }
+    .ng-rank-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .ng-rank-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ng-rank-bar-fill {
+      height: 100%;
+      background: #ef4444;
+      border-radius: 3px;
+    }
+    /* Data Table */
+    .ng-table-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ng-search-input {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 260px;
+      max-width: 100%;
+    }
+    .ng-table-wrapper {
+      width: 100%;
+      max-height: 400px;
+      overflow: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .ng-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    .ng-table th {
+      background: #f1f5f9;
+      padding: 12px 14px;
+      font-weight: 700;
+      color: #334155;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .ng-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+    .ng-table tr:hover td {
+      background-color: #f8fafc;
+    }
+    .ng-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ng-badge-resolved { background: #dcfce7; color: #166534; }
+    .ng-badge-active { background: #fee2e2; color: #991b1b; }
+    .ng-badge-investigating { background: #fef3c7; color: #92400e; }
+    .ng-badge-default { background: #e2e8f0; color: #334155; }
+    .ng-status-msg {
+      padding: 40px;
+      text-align: center;
+      color: #64748b;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="ng-incident-dashboard">
+  <div class="ng-tooltip" id="ng-tooltip"></div>
+
+  <!-- Header -->
+  <div class="ng-dash-header">
+    <div>
+      <h2 class="ng-dash-title">Nigeria Incident Report Dashboard</h2>
+      <p class="ng-dash-subtitle" id="ng-last-updated">Initializing dashboard...</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="ng-filter-bar">
+    <div class="ng-filter-group">
+      <label for="ng-filter-state">State</label>
+      <select id="ng-filter-state"><option value="">All States</option></select>
+    </div>
+    <div class="ng-filter-group">
+      <label for="ng-filter-lga">LGA</label>
+      <select id="ng-filter-lga"><option value="">All LGAs</option></select>
+    </div>
+    <div class="ng-filter-group">
+      <label for="ng-filter-year">Year</label>
+      <select id="ng-filter-year"><option value="">All Years</option></select>
+    </div>
+    <div class="ng-filter-group">
+      <label for="ng-filter-type">Incident Type</label>
+      <select id="ng-filter-type"><option value="">All Types</option></select>
+    </div>
+    <div class="ng-filter-group">
+      <label for="ng-filter-status">Status</label>
+      <select id="ng-filter-status"><option value="">All Statuses</option></select>
+    </div>
+    <button type="button" class="ng-reset-btn" id="ng-reset-btn">Reset Filters</button>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="ng-kpi-grid">
+    <div class="ng-kpi-card">
+      <div class="ng-kpi-label">Total Incidents</div>
+      <div class="ng-kpi-value" id="ng-kpi-total">0</div>
+    </div>
+    <div class="ng-kpi-card active">
+      <div class="ng-kpi-label">Active</div>
+      <div class="ng-kpi-value" id="ng-kpi-active">0</div>
+    </div>
+    <div class="ng-kpi-card resolved">
+      <div class="ng-kpi-label">Resolved</div>
+      <div class="ng-kpi-value" id="ng-kpi-resolved">0</div>
+    </div>
+    <div class="ng-kpi-card investigating">
+      <div class="ng-kpi-label">Under Investigation / Pending</div>
+      <div class="ng-kpi-value" id="ng-kpi-investigating">0</div>
+    </div>
+  </div>
+
+  <!-- Map & State Breakdown -->
+  <div class="ng-main-grid">
